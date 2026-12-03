@@ -4,7 +4,8 @@ import { useCareer } from '../context/CareerContext.tsx';
 import { requestAgentReply } from '../services/aiClient.ts';
 import type { ChatMessage } from '../types/career.ts';
 import { computeCareerReadiness } from '../utils/readiness.ts';
-import { ErrorBanner } from '../components/StatusAlert.tsx';
+import { ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 const QUICK_PROMPTS = [
   'What should I learn this week?',
@@ -16,7 +17,8 @@ const QUICK_PROMPTS = [
 ];
 
 export function AgentPage() {
-  const { workspace, appendAgentMessages, clearAgentMessages } = useCareer();
+  const { workspace, appendAgentMessages, clearAgentMessages, restoreAgentMessages } = useCareer();
+  const { showToast } = useToast();
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -70,9 +72,12 @@ export function AgentPage() {
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-semibold text-slate-900">
-            Your AI Career Mentor
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              Your AI Career Mentor
+            </h2>
+            <SampleAiBadge />
+          </div>
           <p className="text-sm text-slate-600 mt-0.5">
             Connected to {workspace.profile.name || 'your'} profile, Readiness Score ({readiness.overallScore}/100), skill gaps, roadmap, projects, resume, and mock interviews.
           </p>
@@ -80,11 +85,18 @@ export function AgentPage() {
         {workspace.agentMessages.length > 0 && (
           <button
             type="button"
-            onClick={clearAgentMessages}
+            onClick={() => {
+              const snapshot = [...workspace.agentMessages];
+              clearAgentMessages();
+              showToast('Conversation cleared.', {
+                tone: 'info',
+                onUndo: () => restoreAgentMessages(snapshot),
+              });
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap self-start sm:self-center"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear Conversation
+            Clear conversation
           </button>
         )}
       </div>

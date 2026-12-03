@@ -20,12 +20,14 @@ import {
 } from '../services/aiClient.ts';
 import { computeAchievements } from '../utils/achievements.ts';
 import { OnboardingView } from '../components/OnboardingView.tsx';
-import { CardSkeleton, ErrorBanner } from '../components/StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 type ProfileTab = 'resume' | 'achievements' | 'account';
 
 export function IdentityPage() {
   const { workspace, updateResume, setResumeAnalysis } = useCareer();
+  const { showToast } = useToast();
   const { profile, resume, resumeAnalysis, projects } = workspace;
 
   const location = useLocation();
@@ -76,6 +78,7 @@ export function IdentityPage() {
         jobDescription
       );
       setResumeAnalysis(result);
+      showToast('ATS and job description analysis complete.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to analyze resume text.');
     } finally {
@@ -94,6 +97,7 @@ export function IdentityPage() {
         linkedinHeadline: copy.linkedinHeadline,
         linkedinAbout: copy.linkedinAbout,
       });
+      showToast('Resume summary and LinkedIn copy updated.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate professional summaries.');
     } finally {
@@ -132,6 +136,7 @@ export function IdentityPage() {
       .join('\n');
 
     updateResume({ rawText: draft, educationLine: edu });
+    showToast('Resume draft populated from your verified profile.');
   };
 
   const copyText = async (id: string, text: string) => {
@@ -139,6 +144,7 @@ export function IdentityPage() {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(''), 1800);
+      showToast('Copied to clipboard.');
     } catch {
       // Ignore clipboard failure
     }
@@ -153,6 +159,7 @@ export function IdentityPage() {
     a.download = `${(profile.name || 'student').toLowerCase().replace(/\s+/g, '-')}-resume.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast('Downloaded resume text file.');
   };
 
   const { badges, earnedCount, streakDays } = computeAchievements(workspace);
@@ -207,9 +214,12 @@ export function IdentityPage() {
           <div className="no-print rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-semibold text-slate-900">
-                  Resume &amp; Professional Identity Studio
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-xl font-semibold text-slate-900">
+                    Resume &amp; Professional Identity Studio
+                  </h2>
+                  <SampleAiBadge />
+                </div>
                 <p className="text-sm text-slate-600 mt-1">
                   Assemble your resume strictly from verified profile data, match against job descriptions for ATS keywords, review AI-generated summaries, and export a clean PDF.
                 </p>
@@ -452,7 +462,10 @@ export function IdentityPage() {
               {!analyzing && resumeAnalysis && (
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
                   <div>
-                    <p className="text-xs font-medium text-blue-700">AI ATS Review</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-blue-700">AI ATS Review</p>
+                      <SampleAiBadge />
+                    </div>
                     <h3 className="font-display text-base font-semibold text-slate-900 mt-0.5">
                       Readiness Summary
                     </h3>

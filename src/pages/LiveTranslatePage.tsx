@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Languages, Mic, MicOff, Volume2 } from 'lucide-react';
+import { Languages, Mic, MicOff, ServerOff, Volume2 } from 'lucide-react';
 import { ErrorBanner } from '../components/StatusAlert.tsx';
+import { IS_PREVIEW_BUILD } from '../services/aiService.ts';
 
 const TARGET_LANGUAGES = [
   { code: 'es', label: 'Spanish (Español)' },
@@ -301,7 +302,7 @@ export function LiveTranslatePage() {
               </label>
               <select
                 id="translate-target-lang"
-                disabled={status !== 'idle'}
+                disabled={IS_PREVIEW_BUILD || status !== 'idle'}
                 value={targetLang}
                 onChange={(e) => setTargetLang(e.target.value)}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:opacity-60 focus:border-blue-700 focus:outline-none"
@@ -317,11 +318,12 @@ export function LiveTranslatePage() {
             {status === 'idle' ? (
               <button
                 type="button"
+                disabled={IS_PREVIEW_BUILD}
                 onClick={startSession}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
-                Start Live Translation
+                {IS_PREVIEW_BUILD ? 'Unavailable in preview' : 'Start live translation'}
               </button>
             ) : (
               <button
@@ -330,7 +332,7 @@ export function LiveTranslatePage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors whitespace-nowrap"
               >
                 <MicOff className="h-4 w-4" aria-hidden="true" />
-                {status === 'connecting' ? 'Cancel Connection' : 'Stop Microphone'}
+                {status === 'connecting' ? 'Cancel connection' : 'Stop microphone'}
               </button>
             )}
           </div>
@@ -361,6 +363,22 @@ export function LiveTranslatePage() {
           </span>
         </div>
       </div>
+
+      {IS_PREVIEW_BUILD && (
+        <div
+          role="note"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 flex items-start gap-3"
+        >
+          <ServerOff className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">Live Speech Translation is disabled in this offline Preview Build</p>
+            <p className="text-xs leading-relaxed">
+              Real-time 16 kHz microphone streaming and 24 kHz audio responses require the Express WebSocket bridge at{' '}
+              <code className="font-mono">/ws/translate</code> and a server-side Gemini key. Run the full CareerOS app locally or on Cloud Run to enable live speech translation.
+            </p>
+          </div>
+        </div>
+      )}
 
       {error && <ErrorBanner message={error} />}
 

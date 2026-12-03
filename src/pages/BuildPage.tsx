@@ -14,7 +14,8 @@ import {
 import { useCareer } from '../context/CareerContext.tsx';
 import { requestProjectIdeas } from '../services/aiClient.ts';
 import type { PortfolioProject, ProjectStatus } from '../types/career.ts';
-import { CardSkeleton, ErrorBanner } from '../components/StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'] as const;
 const PROJECT_STATUSES: ProjectStatus[] = ['Planned', 'In Progress', 'Shipped'];
@@ -23,11 +24,13 @@ export function BuildPage() {
   const {
     workspace,
     addProject,
+    restoreProject,
     updateProjectStatus,
     updateProjectLinks,
     toggleProjectStep,
     deleteProject,
   } = useCareer();
+  const { showToast } = useToast();
 
   const [difficulty, setDifficulty] = useState<(typeof DIFFICULTIES)[number]>('Intermediate');
   const [theme, setTheme] = useState('');
@@ -64,15 +67,17 @@ export function BuildPage() {
         ...idea,
         id: `proj-${Date.now()}`,
       });
+      showToast(`Saved "${idea.title}" to your portfolio.`);
     }
   };
 
   const handleCreateCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customTitle.trim()) return;
+    const title = customTitle.trim();
     addProject({
       id: `proj-custom-${Date.now()}`,
-      title: customTitle.trim(),
+      title,
       problemStatement: customProblem.trim() || 'Student portfolio build',
       description: customDesc.trim() || 'Custom portfolio project.',
       expectedOutcome: customOutcome.trim() || 'Demonstrable software artifact with public repository.',
@@ -95,6 +100,7 @@ export function BuildPage() {
     setCustomOutcome('');
     setCustomStack('');
     setShowCustomForm(false);
+    showToast(`Added "${title}" to your portfolio.`);
   };
 
   return (
@@ -103,9 +109,12 @@ export function BuildPage() {
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-slate-900">
-              AI Project Idea Studio
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-xl font-semibold text-slate-900">
+                AI Project Idea Studio
+              </h2>
+              <SampleAiBadge />
+            </div>
             <p className="text-sm text-slate-600 mt-1">
               Turn your current skills into real portfolio projects with problem statements, recommended tech stacks, expected outcomes, and step-by-step milestones.
             </p>
@@ -269,9 +278,12 @@ export function BuildPage() {
 
       {!loading && ideas.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-display text-base font-semibold text-slate-900">
-            AI-Generated Project Ideas
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-display text-base font-semibold text-slate-900">
+              AI-generated project ideas
+            </h3>
+            <SampleAiBadge />
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {ideas.map((idea) => {
               const saved = workspace.projects.some(
@@ -431,7 +443,12 @@ export function BuildPage() {
                           <button
                             key={st}
                             type="button"
-                            onClick={() => updateProjectStatus(proj.id, st)}
+                            onClick={() => {
+                              updateProjectStatus(proj.id, st);
+                              if (st === 'Shipped') {
+                                showToast(`Marked "${proj.title}" as Shipped — Readiness Score updated.`);
+                              }
+                            }}
                             className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                               proj.status === st
                                 ? st === 'Shipped'
@@ -448,7 +465,15 @@ export function BuildPage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => deleteProject(proj.id)}
+                        onClick={() => {
+                          const removedIdx = workspace.projects.findIndex((p) => p.id === proj.id);
+                          const snapshot = proj;
+                          deleteProject(proj.id);
+                          showToast(`Removed "${snapshot.title}".`, {
+                            tone: 'info',
+                            onUndo: () => restoreProject(snapshot, removedIdx),
+                          });
+                        }}
                         aria-label={`Delete ${proj.title}`}
                         className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
                       >

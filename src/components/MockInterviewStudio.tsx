@@ -17,7 +17,8 @@ import {
   requestMockInterviewStart,
 } from '../services/aiClient.ts';
 import type { MockInterviewMode, MockInterviewSession } from '../types/career.ts';
-import { CardSkeleton, ErrorBanner } from './StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from './StatusAlert.tsx';
+import { useToast } from './ToastProvider.tsx';
 
 interface SpeechRecognitionInstance {
   continuous: boolean;
@@ -38,6 +39,7 @@ const MODES: { id: MockInterviewMode; title: string; subtitle: string }[] = [
 
 export function MockInterviewStudio() {
   const { workspace, saveMockInterview } = useCareer();
+  const { showToast } = useToast();
   const [mode, setMode] = useState<MockInterviewMode>('Technical');
   const [targetRole, setTargetRole] = useState(
     workspace.profile.targetRole || workspace.profile.careerGoals[0] || 'Software Engineering Intern'
@@ -190,6 +192,7 @@ export function MockInterviewStudio() {
       };
       setActiveSession(completed);
       saveMockInterview(completed);
+      showToast('Mock interview complete — Readiness Score updated.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate final performance report.');
     } finally {
@@ -206,9 +209,12 @@ export function MockInterviewStudio() {
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h3 className="font-display text-xl font-semibold text-slate-900">
-              AI Mock Interview Studio
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-xl font-semibold text-slate-900">
+                AI Mock Interview Studio
+              </h3>
+              <SampleAiBadge />
+            </div>
             <p className="text-sm text-slate-600 mt-1">
               Practice HR, Technical, and Behavioral interviews tailored to your target role. Receive structured feedback on relevance, clarity, and technical accuracy.
             </p>

@@ -4,7 +4,7 @@ import { Bot, Loader2, Maximize2, Send, X } from 'lucide-react';
 import { useCareer } from '../context/CareerContext.tsx';
 import { requestAgentReply } from '../services/aiClient.ts';
 import type { ChatMessage } from '../types/career.ts';
-import { ErrorBanner } from './StatusAlert.tsx';
+import { ErrorBanner, SampleAiBadge } from './StatusAlert.tsx';
 
 const QUICK_PROMPTS = [
   'What should I learn this week?',
@@ -75,10 +75,10 @@ export function FloatingCareerAgent() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open AI Career Agent"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="fixed bottom-20 right-4 lg:bottom-5 lg:right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-blue-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         >
           <Bot className="h-4 w-4 text-blue-300" aria-hidden="true" />
-          <span className="whitespace-nowrap">Ask Career Agent</span>
+          <span className="whitespace-nowrap">Ask career agent</span>
         </button>
       )}
 
@@ -86,13 +86,16 @@ export function FloatingCareerAgent() {
         <div
           role="dialog"
           aria-label="AI Career Agent Assistant"
-          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[420px] h-[560px] max-h-[82vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col overflow-hidden"
+          className="fixed bottom-20 right-4 lg:bottom-4 lg:right-4 z-50 w-[calc(100vw-2rem)] sm:w-[420px] h-[520px] max-h-[78vh] rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col overflow-hidden"
         >
           <div className="flex items-center justify-between px-4 py-3 bg-slate-900 text-white">
             <div className="flex items-center gap-2.5 min-w-0">
               <Bot className="h-4 w-4 text-blue-300 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">AI Career Mentor</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-semibold truncate">AI Career Mentor</p>
+                  <SampleAiBadge />
+                </div>
                 <p className="text-[11px] text-slate-300 truncate">
                   Connected to {workspace.profile.name || 'your'} CareerOS data
                 </p>

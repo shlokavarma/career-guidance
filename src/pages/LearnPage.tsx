@@ -19,7 +19,8 @@ import {
   requestSkillGapAnalysis,
 } from '../services/aiClient.ts';
 import type { SkillClassification, SkillProgressStatus } from '../types/career.ts';
-import { CardSkeleton, ErrorBanner } from '../components/StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 type LearnTab = 'gaps' | 'resources' | 'roadmap';
 
@@ -67,6 +68,7 @@ export function LearnPage() {
     toggleRoadmapTask,
     addProject,
   } = useCareer();
+  const { showToast } = useToast();
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -127,6 +129,7 @@ export function LearnPage() {
         workspace.projects
       );
       setSkillGapReport(report);
+      showToast('Skill gap analysis updated.');
     } catch (err) {
       setGapError(err instanceof Error ? err.message : 'Unable to run skill gap analysis.');
     } finally {
@@ -140,6 +143,7 @@ export function LearnPage() {
     try {
       const skills = await requestLearningRecommendations(workspace.profile, targetRole);
       setLearningPlan(skills);
+      showToast('Learning resource tracks updated.');
     } catch (err) {
       setResourceError(
         err instanceof Error ? err.message : 'Unable to generate learning recommendations.'
@@ -181,6 +185,7 @@ export function LearnPage() {
       );
       setRoadmap(nextPlan);
       switchTab('roadmap');
+      showToast(adaptFromProgress ? 'Roadmap adapted to your progress.' : 'Interactive roadmap generated.');
     } catch (err) {
       setRoadmapError(err instanceof Error ? err.message : 'Failed to generate roadmap.');
     } finally {
@@ -261,9 +266,12 @@ export function LearnPage() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="flex-1 space-y-3">
                 <div>
-                  <h2 className="font-display text-xl font-semibold text-slate-900">
-                    AI Skill Gap Detector
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-xl font-semibold text-slate-900">
+                      AI Skill Gap Detector
+                    </h2>
+                    <SampleAiBadge />
+                  </div>
                   <p className="text-sm text-slate-600 mt-1">
                     Select a target role to benchmark your existing skills and projects across Strong, Intermediate, Basic, and Missing tiers.
                   </p>
@@ -346,7 +354,7 @@ export function LearnPage() {
                     ) : (
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    {loadingRoadmap ? 'Building Roadmap...' : 'Connect Gaps to Roadmap'}
+                    {loadingRoadmap ? 'Building roadmap...' : 'Connect gaps to roadmap'}
                   </button>
                 </div>
 
@@ -489,7 +497,7 @@ export function LearnPage() {
                           <button
                             type="button"
                             disabled={alreadySaved}
-                            onClick={() =>
+                            onClick={() => {
                               addProject({
                                 id: `proj-gap-${Date.now()}-${idx}`,
                                 title: proj.title,
@@ -517,15 +525,16 @@ export function LearnPage() {
                                 ],
                                 status: 'Planned',
                                 createdAt: new Date().toISOString().slice(0, 10),
-                              })
-                            }
+                              });
+                              showToast(`Added "${proj.title}" to Build portfolio.`);
+                            }}
                             className={`self-start rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                               alreadySaved
                                 ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
                                 : 'bg-slate-900 text-white hover:bg-slate-800'
                             }`}
                           >
-                            {alreadySaved ? 'Saved in Portfolio' : 'Add to Build Portfolio'}
+                            {alreadySaved ? 'Saved in portfolio' : 'Add to build portfolio'}
                           </button>
                         </div>
                       );
@@ -545,9 +554,12 @@ export function LearnPage() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="flex-1 space-y-3">
                 <div>
-                  <h2 className="font-display text-xl font-semibold text-slate-900">
-                    Focused Learning Resources
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-xl font-semibold text-slate-900">
+                      Focused Learning Resources
+                    </h2>
+                    <SampleAiBadge />
+                  </div>
                   <p className="text-sm text-slate-600 mt-1">
                     Curated documentation, courses, and tutorials per skill so you stay focused without resource overload.
                   </p>
@@ -712,9 +724,12 @@ export function LearnPage() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="flex-1 space-y-3">
                 <div>
-                  <h2 className="font-display text-xl font-semibold text-slate-900">
-                    Interactive Learning Roadmap
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-xl font-semibold text-slate-900">
+                      Interactive Learning Roadmap
+                    </h2>
+                    <SampleAiBadge />
+                  </div>
                   <p className="text-sm text-slate-600 mt-1">
                     Beginner-to-advanced stages with weekly milestones, daily tasks, practical assignments, and project checkpoints.
                   </p>

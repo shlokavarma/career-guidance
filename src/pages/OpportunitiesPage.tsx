@@ -23,7 +23,8 @@ import type {
 } from '../types/career.ts';
 import { computeJobMatch, computeOpportunityMatch } from '../utils/readiness.ts';
 import { MockInterviewStudio } from '../components/MockInterviewStudio.tsx';
-import { CardSkeleton, ErrorBanner } from '../components/StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 type OppTab = 'discover' | 'tracker' | 'interview';
 type FilterType =
@@ -72,6 +73,7 @@ export function OpportunitiesPage() {
     toggleJobReminder,
     updateJobNotes,
   } = useCareer();
+  const { showToast } = useToast();
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -189,9 +191,10 @@ export function OpportunitiesPage() {
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
+    const title = newTitle.trim();
     addOpportunity({
       id: `opp-custom-${Date.now()}`,
-      title: newTitle.trim(),
+      title,
       organizer: newOrg.trim() || 'Self-Added',
       category: newCat,
       deadline: newDeadline.trim() || 'Custom Deadline',
@@ -211,6 +214,7 @@ export function OpportunitiesPage() {
     setNewUrl('');
     setNewDesc('');
     setShowAdd(false);
+    showToast(`Saved "${title}" to your tracker.`);
   };
 
   const handleRoleInterviewPrep = async (job: JobListing) => {
@@ -544,9 +548,15 @@ export function OpportunitiesPage() {
                           <select
                             aria-label={`Status for ${item.title}`}
                             value={item.rawJob.status}
-                            onChange={(e) =>
-                              updateJobStatus(item.id, e.target.value as JobApplicationStatus)
-                            }
+                            onChange={(e) => {
+                              const next = e.target.value as JobApplicationStatus;
+                              updateJobStatus(item.id, next);
+                              showToast(
+                                next === 'Not Tracked'
+                                  ? `Removed "${item.title}" from tracker.`
+                                  : `Marked "${item.title}" as ${next}.`
+                              );
+                            }}
                             className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                               item.rawJob.status === 'Not Tracked'
                                 ? 'border-slate-300 bg-white text-slate-700'
@@ -563,12 +573,15 @@ export function OpportunitiesPage() {
                           <select
                             aria-label={`Status for ${item.title}`}
                             value={item.rawOpp.status}
-                            onChange={(e) =>
-                              updateOpportunityStatus(
-                                item.id,
-                                e.target.value as OpportunityStatus
-                              )
-                            }
+                            onChange={(e) => {
+                              const next = e.target.value as OpportunityStatus;
+                              updateOpportunityStatus(item.id, next);
+                              showToast(
+                                next === 'Not Saved'
+                                  ? `Removed "${item.title}" from tracker.`
+                                  : `Marked "${item.title}" as ${next}.`
+                              );
+                            }}
                             className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                               item.rawOpp.status === 'Not Saved'
                                 ? 'border-slate-300 bg-white text-slate-700'
@@ -615,9 +628,12 @@ export function OpportunitiesPage() {
               {!loadingPrep && prep && (
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
                   <div>
-                    <p className="text-xs font-medium text-blue-700">
-                      Role Prep · {selectedPrepRole?.company}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-blue-700">
+                        Role Prep · {selectedPrepRole?.company}
+                      </p>
+                      <SampleAiBadge />
+                    </div>
                     <h3 className="font-display text-base font-semibold text-slate-900 mt-0.5">
                       {prep.roleTitle}
                     </h3>

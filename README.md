@@ -40,11 +40,18 @@ CareerOS is organized into six core navigation hubs plus an embedded AI Career M
 
 ## Technology Stack
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide Icons
-- **Backend**: Node.js 22, Express, `ws` WebSocket server
-- **AI**: Google Gemini API via official `@google/genai` SDK (`gemini-4-hydrogen` with automatic fallback to `gemini-3.1-flash-lite` on quota/transient errors; `gemini-3.5-live-translate-preview` for real-time speech-to-speech translation)
-- **Persistence**: Isolated browser `localStorage` namespaces (`careeros_personal_v1`, `careeros_demo_v1`, `careeros_active_mode_v1`)
-- **Deployment**: Docker + Google Cloud Run
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router (`BrowserRouter` in Full App, `HashRouter` in Preview Build), Lucide Icons
+- **Backend**: Node.js 22, Express, `ws` WebSocket server at `/ws/translate`
+- **AI**: Google Gemini API via official `@google/genai` SDK (`gemini-4-hydrogen` with automatic fallback to `gemini-3.1-flash-lite` on quota/transient errors; `gemini-3.5-live-translate-preview` for real-time speech-to-speech translation). All client AI requests route through a unified `aiService` interface (`liveAdapter` for full-stack server mode vs. `mockAdapter` for offline preview builds).
+- **Persistence**: Isolated browser `localStorage` namespaces (`careeros_personal_v1`, `careeros_demo_v1`, `careeros_active_mode_v1`, `careeros_theme_v1`) with schema migration (`migrateWorkspace`) and JSON export/import
+- **Deployment**: Docker + Google Cloud Run (`PORT=8080`) or standalone offline HTML (`dist-preview/index.html`)
+
+## Two Deliverables from One Codebase
+
+1. **Full App (`npm run dev` / `npm run build` + `npm start`)**
+   - Uses `BrowserRouter`, server-side Express API (`/api/ai/*`), and `/ws/translate` WebSocket bridge for live Gemini speech translation.
+2. **Self-Contained Preview Build (`npm run build:preview`)**
+   - Outputs one standalone HTML file at `dist-preview/index.html` via `vite-plugin-singlefile` with `HashRouter`, no backend required, and realistic sample AI outputs explicitly badged **Sample AI output** (with Live Speech Translation visibly disabled).
 
 ## Local Setup
 
@@ -59,6 +66,10 @@ CareerOS is organized into six core navigation hubs plus an embedded AI Career M
 3. Start the full-stack development server on port 3000:
    ```bash
    npm run dev
+   ```
+4. Or build the single-file offline preview deliverable (`dist-preview/index.html`):
+   ```bash
+   npm run build:preview
    ```
 
 ## Environment Variables

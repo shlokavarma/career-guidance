@@ -9,12 +9,17 @@ import {
   Languages,
   LayoutDashboard,
   Menu,
+  Moon,
   RotateCcw,
+  Sparkles,
+  Sun,
   UserCircle2,
   X,
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext.tsx';
+import { IS_PREVIEW_BUILD } from '../services/aiService.ts';
 import { FloatingCareerAgent } from './FloatingCareerAgent.tsx';
+import { useToast } from './ToastProvider.tsx';
 
 interface NavItem {
   to: string;
@@ -54,8 +59,11 @@ const ROUTE_TITLES: Record<string, string> = {
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { mode, workspace, hasPersonalProfile, switchMode, resetDemoData } = useCareer();
+  const { mode, theme, toggleTheme, workspace, hasPersonalProfile, switchMode, resetDemoData } =
+    useCareer();
+  const { showToast } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -67,17 +75,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return Boolean(item.matchPrefixes?.some((prefix) => location.pathname.startsWith(prefix)));
   };
 
+  const handleConfirmReset = () => {
+    resetDemoData();
+    setConfirmResetOpen(false);
+    showToast('Demo workspace reset to defaults.');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
       {/* Desktop Navy Sidebar */}
       <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-950 text-slate-100 border-r border-slate-900">
-        <div className="flex h-16 items-center px-6 border-b border-slate-800/80">
+        <div className="flex h-16 items-center justify-between px-6 border-b border-slate-800/80">
           <NavLink
             to="/"
             className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap"
           >
             CareerOS
           </NavLink>
+          {IS_PREVIEW_BUILD && (
+            <span className="rounded bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
+              Preview
+            </span>
+          )}
         </div>
 
         <nav aria-label="CareerOS Primary Navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
@@ -88,7 +107,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                   active
                     ? 'bg-blue-700 text-white shadow-2xs'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white'
@@ -104,7 +123,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <NavLink
               to="/agent"
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                `flex items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                   isActive
                     ? 'bg-blue-700 text-white'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white'
@@ -117,15 +136,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <NavLink
               to="/translate"
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                `flex items-center justify-between gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                   isActive
                     ? 'bg-blue-700 text-white'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white'
                 }`
               }
             >
-              <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Live Translation</span>
+              <span className="flex items-center gap-3 min-w-0">
+                <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Live translation</span>
+              </span>
+              {IS_PREVIEW_BUILD && (
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                  Server
+                </span>
+              )}
             </NavLink>
           </div>
         </nav>
@@ -144,7 +170,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {workspace.profile.name || 'Student Profile'}
               </p>
               <p className="truncate text-xs text-slate-400">
-                {mode === 'demo' ? 'Sample Demo Mode' : 'Personal Profile'}
+                {mode === 'demo' ? 'Sample demo mode' : 'Personal profile'}
               </p>
             </div>
           </button>
@@ -203,10 +229,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <NavLink
                   to="/translate"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white"
+                  className="flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white"
                 >
-                  <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Live Translation</span>
+                  <span className="flex items-center gap-3">
+                    <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Live translation</span>
+                  </span>
+                  {IS_PREVIEW_BUILD && (
+                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                      Server
+                    </span>
+                  )}
                 </NavLink>
               </div>
             </nav>
@@ -216,7 +249,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 backdrop-blur px-4 sm:px-8">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 backdrop-blur px-4 sm:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -235,48 +268,97 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
             {mode === 'demo' ? (
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={resetDemoData}
-                  title="Reset Demo Workspace"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reset Demo
-                </button>
+                {confirmResetOpen ? (
+                  <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1">
+                    <span className="text-[11px] font-medium text-amber-900">Reset demo?</span>
+                    <button
+                      type="button"
+                      onClick={handleConfirmReset}
+                      className="rounded bg-amber-700 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-amber-800"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmResetOpen(false)}
+                      className="rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-white"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetOpen(true)}
+                    title="Reset demo workspace"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset demo
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     if (hasPersonalProfile) {
                       switchMode('personal');
+                      showToast('Switched to your personal profile.');
                     } else {
                       navigate('/profile?tab=account');
                     }
                   }}
                   className="rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
                 >
-                  {hasPersonalProfile ? 'Switch to My Profile' : 'Create My Profile'}
+                  {hasPersonalProfile ? 'Switch to my profile' : 'Create my profile'}
                 </button>
               </div>
             ) : (
               <button
                 type="button"
-                onClick={() => switchMode('demo')}
+                onClick={() => {
+                  switchMode('demo');
+                  showToast('Switched to sample demo workspace.', { tone: 'info' });
+                }}
                 className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
               >
-                Explore Demo
+                Explore demo
               </button>
             )}
           </div>
         </header>
 
+        {IS_PREVIEW_BUILD && (
+          <div className="no-print border-b border-amber-200 bg-amber-50 px-4 sm:px-8 py-2 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-amber-700 shrink-0" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">Preview build:</strong> Offline single-file mode. Generated AI cards show sample output; live Gemini and speech translation require the full server app.
+              </span>
+            </span>
+          </div>
+        )}
+
         {mode === 'demo' && (
           <div className="no-print border-b border-blue-100 bg-blue-50/70 px-4 sm:px-8 py-2 text-xs text-slate-800 flex flex-wrap items-center justify-between gap-2">
             <span>
-              Viewing <strong className="font-semibold text-slate-950">Sample Demo Profile</strong> ({workspace.profile.name} · {workspace.profile.degreeBranch}). Changes stay separate from your personal profile.
+              Viewing <strong className="font-semibold text-slate-950">Sample demo profile</strong> ({workspace.profile.name} · {workspace.profile.degreeBranch}). Changes stay separate from your personal profile.
             </span>
             <button
               type="button"
@@ -288,10 +370,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 pb-24">
+        <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 pb-28 lg:pb-14">
           <div className="mx-auto max-w-[1180px]">{children}</div>
         </main>
       </div>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-1 py-1.5 grid grid-cols-6 gap-0.5"
+      >
+        {PRIMARY_NAV.map((item) => {
+          const Icon = item.icon;
+          const active = isNavItemActive(item);
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={`flex flex-col items-center justify-center rounded-lg py-1.5 px-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                active ? 'text-blue-700 bg-blue-50' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="h-4 w-4 mb-0.5 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
 
       {location.pathname !== '/agent' && <FloatingCareerAgent />}
     </div>

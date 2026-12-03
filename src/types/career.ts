@@ -280,6 +280,7 @@ export interface ChatMessage {
 }
 
 export interface CareerWorkspaceState {
+  schemaVersion?: number;
   profile: StudentProfile;
   discoverResults: CareerRecommendation[];
   pathComparison: CareerComparisonResult | null;

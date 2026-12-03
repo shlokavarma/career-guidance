@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -11,10 +12,121 @@
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .dark body {
+    background-color: #020617;
+    color: #f1f5f9;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Clean dark theme overrides for standard light surfaces without breaking explicit navy/blue/emerald accents or print PDFs */
+  @media screen {
+    .dark .bg-white {
+      background-color: #0f172a !important;
+    }
+    .dark .bg-white\/95 {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+    }
+    .dark .bg-slate-50,
+    .dark .bg-slate-50\/70,
+    .dark .bg-slate-50\/60,
+    .dark .bg-slate-50\/50,
+    .dark .bg-slate-50\/40 {
+      background-color: #111c33 !important;
+    }
+    .dark .bg-slate-100,
+    .dark .bg-slate-200\/70 {
+      background-color: #1e293b !important;
+    }
+    .dark .border-slate-200,
+    .dark .border-slate-300,
+    .dark .border-slate-100,
+    .dark .divide-slate-100 > :not(:last-child),
+    .dark .divide-slate-200 > :not(:last-child) {
+      border-color: #1e293b !important;
+    }
+    .dark .text-slate-950,
+    .dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    .dark .text-slate-800,
+    .dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    .dark .text-slate-600,
+    .dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    .dark input,
+    .dark textarea,
+    .dark select {
+      background-color: #091122 !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    .dark .bg-blue-50,
+    .dark .bg-blue-50\/70,
+    .dark .bg-blue-50\/60,
+    .dark .bg-blue-50\/50 {
+      background-color: rgba(29, 78, 216, 0.16) !important;
+    }
+    .dark .border-blue-200,
+    .dark .border-blue-100 {
+      border-color: rgba(59, 130, 246, 0.35) !important;
+    }
+    .dark .text-blue-900,
+    .dark .text-blue-800 {
+      color: #93c5fd !important;
+    }
+    .dark .bg-emerald-50,
+    .dark .bg-emerald-50\/50 {
+      background-color: rgba(5, 150, 105, 0.16) !important;
+    }
+    .dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    .dark .text-emerald-900,
+    .dark .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+    .dark .bg-amber-50,
+    .dark .bg-amber-50\/50 {
+      background-color: rgba(217, 119, 6, 0.16) !important;
+    }
+    .dark .border-amber-200,
+    .dark .border-amber-300 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    .dark .text-amber-900,
+    .dark .text-amber-800 {
+      color: #fcd34d !important;
+    }
+    .dark .bg-rose-50 {
+      background-color: rgba(225, 29, 72, 0.16) !important;
+    }
+    .dark .border-rose-200 {
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    .dark .text-rose-900 {
+      color: #fda4af !important;
+    }
+    .dark .bg-red-50 {
+      background-color: rgba(220, 38, 38, 0.16) !important;
+    }
+    .dark .border-red-200,
+    .dark .border-red-300 {
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    .dark .text-red-900,
+    .dark .text-red-800,
+    .dark .text-red-700 {
+      color: #fca5a5 !important;
+    }
   }
 }
 
@@ -38,7 +150,9 @@
   .no-print {
     display: none !important;
   }
-  body {
+  body,
+  .dark body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

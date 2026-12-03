@@ -1,6 +1,8 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.tsx';
 import { OnboardingView } from './components/OnboardingView.tsx';
+import { ToastProvider } from './components/ToastProvider.tsx';
 import { CareerProvider, useCareer } from './context/CareerContext.tsx';
 import { AgentPage } from './pages/AgentPage.tsx';
 import { BuildPage } from './pages/BuildPage.tsx';
@@ -11,6 +13,7 @@ import { LearnPage } from './pages/LearnPage.tsx';
 import { LiveTranslatePage } from './pages/LiveTranslatePage.tsx';
 import { OpportunitiesPage } from './pages/OpportunitiesPage.tsx';
 import { PortfolioPage } from './pages/PortfolioPage.tsx';
+import { IS_PREVIEW_BUILD } from './services/aiService.ts';
 
 function AppShell() {
   const { mode } = useCareer();
@@ -41,12 +44,21 @@ function AppShell() {
   );
 }
 
+function ActiveRouter({ children }: { children: React.ReactNode }) {
+  if (IS_PREVIEW_BUILD) {
+    return <HashRouter>{children}</HashRouter>;
+  }
+  return <BrowserRouter>{children}</BrowserRouter>;
+}
+
 export default function App() {
   return (
     <CareerProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
+      <ToastProvider>
+        <ActiveRouter>
+          <AppShell />
+        </ActiveRouter>
+      </ToastProvider>
     </CareerProvider>
   );
 }

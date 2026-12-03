@@ -1,3 +1,5 @@
+import avatarStudentDemo from '../assets/images/avatar_student_demo_1796274744497.jpg';
+import portfolioBanner from '../assets/images/portfolio_cover_banner_1796274744561.jpg';
 import type {
   CareerWorkspaceState,
   JobListing,
@@ -5,8 +7,8 @@ import type {
   StudentProfile,
 } from '../types/career.ts';
 
-export const DEMO_AVATAR_URL = '/src/assets/images/avatar_student_demo_1796274744497.jpg';
-export const PORTFOLIO_BANNER_URL = '/src/assets/images/portfolio_cover_banner_1796274744561.jpg';
+export const DEMO_AVATAR_URL = avatarStudentDemo;
+export const PORTFOLIO_BANNER_URL = portfolioBanner;
 
 export const SAMPLE_OPPORTUNITIES: OpportunityItem[] = [
   {

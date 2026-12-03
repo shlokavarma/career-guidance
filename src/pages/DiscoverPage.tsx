@@ -6,7 +6,8 @@ import {
   requestCareerComparison,
   requestDiscoverPaths,
 } from '../services/aiClient.ts';
-import { CardSkeleton, ErrorBanner } from '../components/StatusAlert.tsx';
+import { CardSkeleton, ErrorBanner, SampleAiBadge } from '../components/StatusAlert.tsx';
+import { useToast } from '../components/ToastProvider.tsx';
 
 const EXPLORE_PRESETS = [
   'All matching interests',
@@ -26,6 +27,7 @@ const COMPARISON_PRESETS = [
 
 export function DiscoverPage() {
   const { workspace, setDiscoverResults, setPathComparison, updateProfile } = useCareer();
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') === 'simulator' ? 'simulator' : 'explore';
 
@@ -64,6 +66,7 @@ export function DiscoverPage() {
         area === 'All matching interests' ? '' : area
       );
       setDiscoverResults(results);
+      showToast('Career path recommendations updated.');
     } catch (err) {
       setDiscoverError(
         err instanceof Error ? err.message : 'Unable to generate career recommendations.'
@@ -78,6 +81,7 @@ export function DiscoverPage() {
     const nextGoals = existingGoals.includes(title) ? existingGoals : [title, ...existingGoals];
     updateProfile({ targetRole: title, careerGoals: nextGoals });
     setSelectedNotice(`"${title}" set as your active target role across Skill Gaps and Roadmap.`);
+    showToast(`Target role set to ${title}.`);
   };
 
   const handleCompare = async (overrideA?: string, overrideB?: string) => {
@@ -92,6 +96,7 @@ export function DiscoverPage() {
     try {
       const result = await requestCareerComparison(workspace.profile, a, b);
       setPathComparison(result);
+      showToast('Side-by-side path comparison updated.');
     } catch (err) {
       setSimError(err instanceof Error ? err.message : 'Unable to compare career paths.');
     } finally {
@@ -136,9 +141,12 @@ export function DiscoverPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-semibold text-slate-900">
-                  AI Career Path Discovery
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-xl font-semibold text-slate-900">
+                    AI Career Path Discovery
+                  </h2>
+                  <SampleAiBadge />
+                </div>
                 <p className="text-sm text-slate-600 mt-1 max-w-2xl">
                   Explore tailored technology career directions based on {workspace.profile?.name || 'your'} skills,{' '}
                   {(workspace.profile?.academicYear || 'undergraduate').toLowerCase()} background, and {workspace.profile?.weeklyHours ?? 8} hrs/week pace.
@@ -156,8 +164,8 @@ export function DiscoverPage() {
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 )}
                 {workspace.discoverResults.length > 0
-                  ? 'Refresh Recommendations'
-                  : 'Discover Career Paths'}
+                  ? 'Refresh recommendations'
+                  : 'Discover career paths'}
               </button>
             </div>
 
@@ -263,7 +271,7 @@ export function DiscoverPage() {
                               : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                         >
-                          {isActiveTarget ? 'Active Target' : 'Set as Target'}
+                          {isActiveTarget ? 'Active target' : 'Set as target'}
                         </button>
                       </div>
 
@@ -396,9 +404,12 @@ export function DiscoverPage() {
           {!loadingSim && workspace.pathComparison?.pathA && workspace.pathComparison?.pathB && (
             <div className="space-y-5">
               <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-5 space-y-2">
-                <p className="text-xs font-semibold text-blue-900">
-                  Profile Alignment Summary · Stronger Current Match: {workspace.pathComparison.bestCurrentFit}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-blue-900">
+                    Profile alignment summary · Stronger current match: {workspace.pathComparison.bestCurrentFit}
+                  </p>
+                  <SampleAiBadge />
+                </div>
                 <p className="text-sm text-slate-800 leading-relaxed">
                   {workspace.pathComparison.fitExplanation}
                 </p>
@@ -423,7 +434,7 @@ export function DiscoverPage() {
                         onClick={() => handleSelectTargetRole(side.name)}
                         className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
                       >
-                        Choose Path
+                        Choose path
                       </button>
                     </div>
 
