@@ -1,0 +1,6 @@
+{
+  "name": "CareerOS",
+  "description": "AI-powered personal career companion for college students to discover paths, build roadmaps, upskill, showcase projects, track opportunities, and practice with an AI career advisor.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
